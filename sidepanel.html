@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GeneratorSuratDDA - Srikandi Bulk</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #0284c7;
+      --primary-hover: #0369a1;
+      --success: #16a34a;
+      --warn: #d97706;
+      --danger: #dc2626;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 12px;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      font-size: 12.5px;
+      color: var(--text);
+      background: var(--bg);
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 15px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .badge-status {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #e0f2fe;
+      color: #0369a1;
+      font-weight: 600;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+    .card-title {
+      font-weight: 700;
+      font-size: 12px;
+      margin-bottom: 8px;
+      color: #1e293b;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .toolbar-queue {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .summary-mini {
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .btn-group {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+    .ai-box {
+      margin-top: 8px;
+      padding: 8px;
+      border: 1px dashed #cbd5e1;
+      border-radius: 6px;
+      background: #f8fafc;
+    }
+    .hint-mini {
+      font-size: 10.5px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    label {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+    input[type="text"],
+    input[type="password"],
+    input[type="number"],
+    textarea,
+    select {
+      width: 100%;
+      padding: 6px 8px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 12px;
+      font-family: inherit;
+      background: #fff;
+      color: var(--text);
+    }
+    textarea { resize: vertical; min-height: 54px; }
+    .row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    button {
+      border: 1px solid transparent;
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      background: #e2e8f0;
+      color: var(--text);
+    }
+    button:hover { filter: brightness(0.97); }
+    button.primary { background: var(--primary); color: #fff; }
+    button.primary:hover { background: var(--primary-hover); }
+    button.success { background: var(--success); color: #fff; }
+    button.warn { background: var(--warn); color: #fff; }
+    button.danger { background: var(--danger); color: #fff; }
+    button.sm { padding: 4px 7px; font-size: 11px; }
+    .folder-info {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 6px;
+      word-break: break-all;
+    }
+    .check-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      margin-top: 6px;
+    }
+    .table-wrap {
+      max-height: 220px;
+      overflow: auto;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11px;
+    }
+    th, td {
+      border-bottom: 1px solid var(--border);
+      padding: 5px 6px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      position: sticky;
+      top: 0;
+      background: #f1f5f9;
+      font-weight: 700;
+      z-index: 1;
+    }
+    .status-pill {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 10px;
+      font-weight: 700;
+    }
+    .st-pending { background: #f1f5f9; color: #475569; }
+    .st-active { background: #dbeafe; color: #1d4ed8; }
+    .st-done { background: #dcfce7; color: #15803d; }
+    .st-review { background: #fef3c7; color: #b45309; }
+    .msg-box {
+      font-size: 11px;
+      padding: 6px 8px;
+      border-radius: 6px;
+      background: #f1f5f9;
+      color: #334155;
+      margin-top: 6px;
+    }
+  </style>
+</head>
+<body>
+  <h1>
+    <span>GeneratorSuratDDA</span>
+    <span id="runStatusBadge" class="badge-status">Idle</span>
+  </h1>
+
+  <div class="card">
+    <div class="card-title">1. Sumber Folder Output Surat</div>
+    <div class="row">
+      <button id="btnPickFolder" class="primary" type="button">Pilih Folder Output (.docx/.pdf)</button>
+      <button id="btnRefreshFolder" type="button" class="sm">Scan Ulang</button>
+    </div>
+    <div id="folderInfo" class="folder-info">Belum ada folder dipilih.</div>
+    <div class="grid-2" style="margin-top: 8px;">
+      <div>
+        <label>Prefix Dihapus dari Nama File</label>
+        <input id="filePrefix" type="text" value="Surat - " />
+      </div>
+      <div>
+        <label>Mode Nomor Naskah</label>
+        <select id="nomorMode">
+          <option value="pattern">Tetap (B-XXX/13740/KODE/TAHUN)</option>
+          <option value="auto">Auto-Increment XXX</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="ai-box">
+      <label for="geminiApiKey">API Key Gemini (Opsional - Ekstrak Kode, Hal & Isi Ringkas)</label>
+      <div class="row">
+        <input id="geminiApiKey" type="password" placeholder="Masukkan Gemini API Key..." style="flex: 1;" />
+        <button id="btnToggleApiKey" type="button" class="sm">Lihat</button>
+        <button id="btnExtractWithAi" type="button" class="primary sm">Ekstrak AI</button>
+      </div>
+      <label class="check-inline" style="margin-top: 6px;">
+        <input id="autoExtractOnScan" type="checkbox" />
+        Otomatis ekstrak Kode Klasifikasi, Hal & Isi Ringkas saat Scan Folder (jika API Key terisi)
+      </label>
+      <div class="hint-mini">Kosongkan bila tidak memakai AI. Hasil kode akan mengisi format B-XXX/13740/KODE/TAHUN.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">2. Preset Naskah Keluar & Batch</div>
+    <div class="grid-2">
+      <div>
+        <label>Dikirimkan melalui</label>
+        <input id="presetUnitKerja" type="text" value="Badan Pusat Statistik Kota Padang Panjang" />
+      </div>
+      <div>
+        <label>Jenis Naskah</label>
+        <input id="presetJenisNaskah" type="text" value="Surat Dinas Daerah" />
+      </div>
+      <div>
+        <label>Sifat Naskah</label>
+        <input id="presetSifatNaskah" type="text" value="Biasa" />
+      </div>
+      <div>
+        <label>Klasifikasi</label>
+        <input id="presetKlasifikasi" type="text" value="KS.200" />
+      </div>
+      <div>
+        <label>Pola Nomor Naskah</label>
+        <input id="nomorPattern" type="text" value="B-XXX/13740/KS.200/2026" />
+      </div>
+      <div>
+        <label>Verifikator</label>
+        <input id="presetVerifikator" type="text" value="Aulia Rahman" />
+      </div>
+      <div style="grid-column: span 2;">
+        <label>Penandatangan</label>
+        <input id="presetPenandatangan" type="text" value="Abdul Razi" />
+      </div>
+    </div>
+    <div style="margin-top: 8px;">
+      <label>Hal (Sama untuk Batch)</label>
+      <textarea id="batchHal" placeholder="Masukkan Hal surat..."></textarea>
+    </div>
+    <div style="margin-top: 8px;">
+      <label>Isi Ringkas (Sama untuk Batch)</label>
+      <textarea id="batchRingkasan" placeholder="Masukkan Isi Ringkas surat..."></textarea>
+    </div>
+    <div class="row" style="justify-content: space-between; margin-top: 6px;">
+      <label class="check-inline">
+        <input id="autoClickSave" type="checkbox" checked />
+        Klik "Simpan" & lanjut ke form registrasi berikutnya
+      </label>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">3. Antrean Surat (<span id="queueCount">0</span>)</div>
+    <div class="row" style="margin-bottom: 8px;">
+      <button id="btnStartLoop" class="success" type="button">Mulai Bulk</button>
+      <button id="btnPauseLoop" class="warn" type="button">Pause</button>
+      <button id="btnFillCurrent" class="primary sm" type="button">Isi Item Aktif</button>
+      <button id="btnResetUnfinished" type="button" class="sm">Ulang Belum/Cek</button>
+      <button id="btnResetAll" type="button" class="sm">Ulang Semua</button>
+      <button id="btnClearQueue" class="danger sm" type="button">Bersihkan Antrean</button>
+      <button id="btnGoForm" type="button" class="sm">Buka Form Srikandi</button>
+    </div>
+
+    <div class="toolbar-queue">
+      <div>
+        <label>Filter Status</label>
+        <select id="filterStatus">
+          <option value="all">Semua</option>
+          <option value="unprocessed">Belum / Perlu Cek</option>
+          <option value="pending">Pending</option>
+          <option value="review">Cek</option>
+          <option value="done">Tersimpan</option>
+        </select>
+      </div>
+      <div>
+        <label>Urutkan (Sort)</label>
+        <select id="sortQueue">
+          <option value="index_asc">Urutan Awal (#1 - #N)</option>
+          <option value="status_priority">Belum / Cek Dulu</option>
+          <option value="instansi_asc">Instansi (A - Z)</option>
+          <option value="instansi_desc">Instansi (Z - A)</option>
+          <option value="nomor_asc">No. Naskah (A - Z)</option>
+        </select>
+      </div>
+    </div>
+
+    <div style="margin-bottom: 6px;">
+      <input id="searchQueue" type="text" placeholder="Cari instansi atau nama file..." />
+    </div>
+
+    <div id="queueSummary" class="summary-mini">Tersimpan: 0 | Cek: 0 | Pending: 0</div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>No. Naskah</th>
+            <th>Instansi Tujuan & File</th>
+            <th>Status</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="queueTbody">
+          <tr><td colspan="5" style="text-align:center;color:#64748b;">Belum ada antrean.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div id="statusMsg" class="msg-box">Siap. Pilih folder output surat untuk memulai.</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">3b. Kirim Konsep (Log Naskah Keluar - Verifikator BELUM)</div>
+    <div class="row" style="margin-bottom: 6px;">
+      <button id="btnGoLogNaskah" type="button" class="sm">Buka Log Naskah Keluar</button>
+      <button id="btnScanLogBelum" class="primary sm" type="button">Deteksi Verifikator BELUM</button>
+    </div>
+    <div class="row" style="margin-bottom: 6px;">
+      <button id="btnSendKonsepSelected" class="success sm" type="button">Kirim Konsep Terpilih</button>
+      <button id="btnSendKonsepAllBelum" class="warn sm" type="button">Kirim Konsep Semua BELUM</button>
+      <button id="btnStopKonsep" class="danger sm" type="button">Stop</button>
+    </div>
+    <div class="table-wrap" style="max-height: 160px;">
+      <table>
+        <thead>
+          <tr>
+            <th><input id="checkAllKonsep" type="checkbox" checked /></th>
+            <th>No. Naskah</th>
+            <th>Hal</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="konsepTbody">
+          <tr><td colspan="4" style="text-align:center;color:#64748b;">Belum ada hasil scan Log Naskah Keluar.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div id="konsepMsg" class="msg-box">Buka menu Log Naskah Keluar lalu klik "Deteksi Verifikator BELUM".</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">4. Log Pendaftaran (<span id="logCount">0</span>)</div>
+    <div class="row" style="margin-bottom: 8px;">
+      <button id="btnExportCsv" class="primary sm" type="button">Export CSV</button>
+      <button id="btnClearLog" class="danger sm" type="button">Hapus Log</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Waktu</th>
+            <th>No. Naskah</th>
+            <th>Tujuan Instansi</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="logTbody">
+          <tr><td colspan="4" style="text-align:center;color:#64748b;">Belum ada log pendaftaran.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <script src="sidepanel.js"></script>
+</body>
+</html>
